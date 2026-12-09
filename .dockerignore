@@ -1,0 +1,11 @@
+# Keep the image small: only index.html and style.css are needed
+.git
+.github
+.terraform
+*.tf
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+*.md
+*.sh
