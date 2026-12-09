@@ -1,6 +1,6 @@
 output "resource_group_name" {
   description = "Azure Resource Group name"
-  value       = data.azurerm_resource_group.main.name
+  value       = azurerm_resource_group.main.name
 }
 
 output "vm_public_ip" {

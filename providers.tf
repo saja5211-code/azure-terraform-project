@@ -9,10 +9,10 @@ terraform {
   }
 
   backend "azurerm" {
-    resource_group_name  = "rg-cloud-website-team"
+    resource_group_name  = "rg-cloud-website-tfstate"
     storage_account_name = "stcloudwebstate01"
     container_name       = "tfstate"
-    key                  = "person2-network.tfstate"
+    key                  = "cloud-website.tfstate"
   }
 }
 
