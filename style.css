@@ -1,0 +1,167 @@
+/* Cloud Website Deployment - palette: Vanilla Cream + Midnight Indigo */
+:root {
+  --cream: #F0E7D5;
+  --indigo: #212842;
+  --pad-x: clamp(1.5rem, 6vw, 6rem);
+  --font: "Montserrat", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--indigo);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- Bands ---------- */
+.band {
+  flex: 1 1 0;
+  min-height: 33.34vh;
+  display: grid;
+  /* Name side gets the wider column so the full name fits on one line */
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 2rem;
+  padding: clamp(1.75rem, 4vh, 3rem) var(--pad-x);
+}
+
+.band--cream {
+  background: var(--cream);
+  color: var(--indigo);
+}
+
+.band--indigo {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  background: var(--indigo);
+  color: var(--cream);
+}
+
+/* ---------- Member (name block) ---------- */
+.member {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.member--left {
+  grid-column: 1;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.member--right {
+  grid-column: 2;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.sparkle {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1;
+}
+
+.member__name {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(1rem, 2.7vw, 3rem);
+  line-height: 1.1;
+  white-space: nowrap; /* keep each name on one line */
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.member__id {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.7vw, 1.5rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Side text (title, message, stack) ---------- */
+.aside {
+  margin: 0;
+  max-width: 28rem;
+}
+
+.aside--right {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  text-align: right;
+}
+
+.aside--left {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  text-align: left;
+}
+
+.aside__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  letter-spacing: 0.22em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.aside__message {
+  font-weight: 500;
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+.aside__stack {
+  font-weight: 700;
+  font-size: clamp(0.75rem, 1.1vw, 0.95rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* ---------- Mobile: stack and center everything ---------- */
+@media (max-width: 640px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 1.25rem;
+  }
+
+  .member--left,
+  .member--right,
+  .aside--left,
+  .aside--right {
+    grid-column: 1;
+    align-items: center;
+    justify-self: center;
+    text-align: center;
+  }
+
+  /* Name first, side text underneath */
+  .member { grid-row: 1; }
+  .member__name { font-size: 4.6vw; }
+  .aside  { grid-row: 2; }
+}
