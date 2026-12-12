@@ -1,7 +1,7 @@
 variable "location" {
   description = "Azure region for resources"
   type        = string
-  default     = "italynorth"
+  default     = "belgiumcentral"
 }
 
 variable "resource_group_name" {
@@ -19,7 +19,7 @@ variable "admin_username" {
 variable "vm_size" {
   description = "Size of the Azure Virtual Machine"
   type        = string
-  default     = "Standard_B1s"
+  default     = "Standard_B2als_v2"
 }
 
 variable "docker_image" {
