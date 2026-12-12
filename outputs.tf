@@ -10,7 +10,7 @@ output "vm_public_ip" {
 
 output "vm_name" {
   description = "Virtual machine name"
-  value       = "vm-cloud-website"
+  value       = azurerm_linux_virtual_machine.main.name
 }
 
 output "docker_image" {
