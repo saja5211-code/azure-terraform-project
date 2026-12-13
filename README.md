@@ -253,15 +253,128 @@ Nobody pushes directly to `main`. Each person works on a branch (`person1-docker
 
 ## Screenshots
 
-All eight screenshots are included in the project report document submitted with this repository.
+### 1. Docker image build successful (terminal)
+![Docker build](screenshots/01-docker-build.png)
 
-## Step-by-Step Deployment
+### 2. Docker image pushed to Docker Hub
+![Docker Hub](screenshots/02-docker-hub.png)
 
-1. Build the image, test it locally and push it to Docker Hub (see Docker Instructions).
-2. Create the remote state storage once (see Remote state).
-3. Add the Azure service principal and the SSH public key as GitHub Secrets.
-4. Open a Pull Request: GitHub Actions runs `terraform plan` and comments the result.
-5. A teammate reviews the PR and merges it into `main`.
-6. The apply job waits for approval. A reviewer clicks **Approve and deploy**.
-7. Terraform creates the resources, and the VM startup script starts the container.
-8. Open `http://<vm_public_ip>` in a browser.
+### 3. `terraform plan` output (terminal)
+![terraform plan](screenshots/03-terraform-plan.png)
+
+### 4. `terraform apply` output (terminal)
+Output of the approved `terraform apply` job (run #10, after merging PR #8): 8 resources created, and the outputs including the VM public IP.
+![terraform apply](screenshots/04-terraform-apply.png)
+
+### 5. GitHub Actions: successful plan on a Pull Request
+![Plan on PR](screenshots/05-actions-plan-pr.png)
+
+### 6. GitHub Actions: approved apply
+The `Terraform Apply` job succeeded after approval in the `production` environment.
+![Approved apply](screenshots/06-actions-approved-apply.png)
+
+### 7. Containerized website in the browser (`http://<VM-IP>`)
+![Website](screenshots/07-website-browser.png)
+
+### 8. Azure Portal: resource group and resources
+![Azure Portal](screenshots/08-azure-portal.png)
+
+## Step-by-Step Solution
+
+### Step 1: Build the website and the Docker image
+
+1. Write `index.html` and `style.css` (the page shows the three team names and IDs).
+2. Write the `Dockerfile` (Nginx, port 80) and `.dockerignore`.
+3. Build and test locally:
+
+   ```bash
+   docker build -t israa58600/cloud-website:latest .
+   docker run -d --name cloud-website-container -p 8080:80 israa58600/cloud-website:latest
+   ```
+
+4. Open http://localhost:8080 and check the page, then remove the test container: `docker rm -f cloud-website-container`.
+
+### Step 2: Push the image to Docker Hub
+
+```bash
+docker login
+docker push israa58600/cloud-website:latest
+```
+
+Make the Docker Hub repository **public**, so the VM can pull it without a login.
+
+### Step 3: Prepare Azure
+
+1. Log in: `az login`.
+2. Create the remote state storage once (resource group, storage account and `tfstate` container; see *Remote state*).
+3. Create a service principal for GitHub Actions:
+
+   ```bash
+   az ad sp create-for-rbac --name sp-cloud-website --role Contributor --scopes /subscriptions/<SUBSCRIPTION_ID>
+   ```
+
+   It prints `appId` (client ID), `password` (client secret) and `tenant`.
+4. Create an SSH key pair for the VM: `ssh-keygen -t rsa -b 4096`.
+
+### Step 4: Add the GitHub Secrets
+
+In the repository: **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Secret | Value |
+|---|---|
+| `AZURE_CLIENT_ID` | `appId` of the service principal |
+| `AZURE_CLIENT_SECRET` | `password` of the service principal |
+| `AZURE_TENANT_ID` | `tenant` |
+| `AZURE_SUBSCRIPTION_ID` | Azure subscription ID |
+| `SSH_PUBLIC_KEY` | Contents of the `.pub` key file |
+
+### Step 5: Create the protected environment (manual approval)
+
+**Settings → Environments → New environment → `production`**, tick **Required reviewers** and add the team members. The apply job uses this environment, so it waits for an approval.
+
+### Step 6: Write the Terraform code
+
+1. `providers.tf`: the `azurerm` provider and the `azurerm` backend for the remote state.
+2. `variables.tf`: region, resource group name, VM size, admin user, Docker image, environment and SSH key.
+3. `main.tf`: resource group, VNet, subnet, static public IP, NSG (22 and 80), NIC, the Ubuntu 22.04 VM and the cloud-init script in `custom_data`.
+4. `outputs.tf`: public IP, VM name, resource group, Docker image and NIC ID.
+5. Check the code locally:
+
+   ```bash
+   terraform init
+   terraform fmt
+   terraform validate
+   ```
+
+### Step 7: Write the GitHub Actions workflow
+
+Create `.github/workflows/terraform.yml` with the `terraform-plan` job (Pull Requests) and the `terraform-apply` job (push to `main`, environment `production`). See *GitHub Actions (CI/CD)*.
+
+### Step 8: Open a Pull Request (terraform plan)
+
+```bash
+git checkout -b person1-docker
+git add .
+git commit -m "Describe the change"
+git push -u origin person1-docker
+```
+
+Open a Pull Request to `main`. The **Terraform Plan** job runs `init`, `fmt -check`, `validate` and `plan`, then posts the plan as a comment on the PR (Screenshot 5).
+
+### Step 9: Merge and approve (terraform apply)
+
+1. A teammate reviews the plan and merges the Pull Request.
+2. The push to `main` starts the **Terraform Apply** job, which waits at the `production` environment.
+3. A reviewer opens the run in the **Actions** tab, clicks **Review deployments**, ticks `production` and clicks **Approve and deploy** (Screenshot 6).
+4. Terraform creates the resources and prints the outputs, including `vm_public_ip` (Screenshot 4).
+
+### Step 10: Verify the deployment
+
+1. Wait 3–5 minutes for cloud-init to install Docker and start the container.
+2. Open `http://<vm_public_ip>` in a browser (Screenshot 7).
+3. In the Azure Portal, open the resource group `rg-cloud-website-team` and check the resources and their tags (Screenshot 8).
+4. Optional SSH check: `ssh azureuser@<vm_public_ip>` then `sudo docker ps` shows the running container.
+
+### Step 11: Clean up (end of the project)
+
+Run `terraform destroy` (or delete the resource group) to stop the Azure costs.
